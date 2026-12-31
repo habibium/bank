@@ -162,6 +162,22 @@ Branch: Sarulia Bazar`;
           button.addEventListener("click", handleCopyToClipboard)
         );
 
+      // Counts the visit with the self-hosted Umami, without cookies
+      if (location.hostname === "bank.habibium.com" && !navigator.webdriver) {
+        navigator.sendBeacon("https://stats.habibium.com/api/send", JSON.stringify({
+          type: "event",
+          payload: {
+            website: "feb5ed31-e927-4a0a-b45d-86e3fde019a6",
+            hostname: location.hostname,
+            url: location.pathname + location.search,
+            title: document.title,
+            referrer: document.referrer,
+            screen: screen.width + "x" + screen.height,
+            language: navigator.language
+          }
+        }));
+      }
+
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", async () => {
           try {
