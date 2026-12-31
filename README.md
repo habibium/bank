@@ -2,7 +2,8 @@
 
 A single static page, served from <https://bank.habibium.com/> (GitHub Pages, branch `main`,
 root path, behind Cloudflare). No build step, no dependencies, no external resources: all
-styling and script are inline, and every font, icon and manifest is same-origin.
+styling and script are inline, and every font, icon and manifest is same-origin. The one outside
+request is a page view sent to the self-hosted Umami at `stats.habibium.com`; nothing is loaded from it.
 
 ## Offline
 
