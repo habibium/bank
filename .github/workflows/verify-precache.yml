@@ -1,6 +1,6 @@
 name: Verify precache
 
-# Pages deploys this branch as-is (legacy build), so a stale committed sw.js would
+# Cloudflare deploys public/ as-is, so a stale committed sw.js would
 # ship a precache manifest that no longer matches the files being served.
 on:
   push:
@@ -28,8 +28,8 @@ jobs:
 
       - name: Fail if sw.js is out of date
         run: |
-          if ! git diff --quiet -- sw.js; then
-            echo "::error file=sw.js::sw.js is stale. Run 'node tools/gen-sw.mjs' and commit the result."
-            git --no-pager diff -- sw.js
+          if ! git diff --quiet -- public/sw.js; then
+            echo "::error file=public/sw.js::public/sw.js is stale. Run 'node tools/gen-sw.mjs' and commit the result."
+            git --no-pager diff -- public/sw.js
             exit 1
           fi

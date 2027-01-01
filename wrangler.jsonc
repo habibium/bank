@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bank",
+  "compatibility_date": "2026-12-22",
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "bank.habibium.com/*", "zone_name": "habibium.com" }],
+  "assets": { "directory": "public" }
+}

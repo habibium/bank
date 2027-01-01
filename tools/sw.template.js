@@ -4,14 +4,14 @@ const PRECACHE = __PRECACHE_ENTRIES__;
 
 const PRECACHE_CACHE = `bank-precache-${VERSION}`;
 const RUNTIME_CACHE = "bank-runtime";
-const APP_SHELL = "/index.html";
+const APP_SHELL = "/";
 const SW_PATH = new URL("sw.js", self.registration.scope).pathname;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(PRECACHE_CACHE);
-      // `reload` bypasses the HTTP cache: Pages sends max-age=600 and Cloudflare caches everything.
+      // `reload` bypasses the HTTP cache, so a new version never precaches old files.
       const requests = Object.keys(PRECACHE).map(
         (url) => new Request(url, { cache: "reload" }),
       );
@@ -47,9 +47,8 @@ self.addEventListener("fetch", (event) => {
 });
 
 async function respond(request, url) {
-  const key = precacheKey(url);
-  if (key) {
-    const hit = await caches.match(key, { cacheName: PRECACHE_CACHE });
+  if (PRECACHE[url.pathname]) {
+    const hit = await caches.match(url.pathname, { cacheName: PRECACHE_CACHE });
     if (hit) return hit;
   }
 
@@ -69,10 +68,4 @@ async function respond(request, url) {
     }
     throw error;
   }
-}
-
-function precacheKey(url) {
-  if (PRECACHE[url.pathname]) return url.pathname;
-  const index = `${url.pathname.replace(/\/*$/, "")}/index.html`;
-  return PRECACHE[index] ? index : null;
 }
