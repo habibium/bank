@@ -6,19 +6,19 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const TEMPLATE = join(ROOT, "tools", "sw.template.js");
+const TOOLS = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(TOOLS, "..", "public");
+const TEMPLATE = join(TOOLS, "sw.template.js");
 const OUTPUT = join(ROOT, "sw.js");
 
-const SKIP_DIRS = new Set([".git", ".github", "node_modules", "tools"]);
-// Served by Pages but pointless to precache; sw.js must never precache itself.
-const SKIP_FILES = new Set(["sw.js", "CNAME", "README.md", ".nojekyll", ".gitignore"]);
+// sw.js must never precache itself; _headers is configuration Cloudflare does not serve.
+const SKIP_FILES = new Set(["sw.js", "_headers"]);
 
 async function collect(dir = ROOT, found = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) await collect(path, found);
+      await collect(path, found);
     } else if (entry.isFile() && !SKIP_FILES.has(relative(ROOT, path))) {
       found.push(path);
     }
@@ -40,6 +40,8 @@ for (const path of files) {
 
 const shell = entries.get("/index.html");
 if (!shell) throw new Error("index.html is missing; refusing to emit a worker without an app shell");
+// Cloudflare redirects /index.html to /, and a browser refuses a redirected response for a navigation.
+entries.delete("/index.html");
 entries.set("/", shell);
 
 const sorted = [...entries].sort(([a], [b]) => (a < b ? -1 : 1));
